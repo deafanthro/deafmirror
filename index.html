@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEAFMIRROR</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=IBM+Plex+Sans:wght@300;400&display=swap');
+
+:root {
+  --bg:        #f4f3f0;
+  --paper:     #fafaf8;
+  --ink:       #0e0e0e;
+  --ink-mid:   #555550;
+  --ink-faint: #b8b8b2;
+  --rule:      #ddddd8;
+  --accent:    #0e0e0e;
+  --left-col:  #1a1a1a;
+  --right-col: #888880;
+  --sim-mark:  #c0392b;
+  --sim-faint: rgba(192,57,43,0.07);
+  --aid-mark:  #b07020;
+  --aid-faint: rgba(176,112,32,0.07);
+}
+
+body.dark {
+  --bg:        #111110;
+  --paper:     #1a1a18;
+  --ink:       #d8d8d0;
+  --ink-mid:   #747470;
+  --ink-faint: #383834;
+  --rule:      #252522;
+  --accent:    #d8d8d0;
+  --left-col:  #a8a8a0;
+  --right-col: #565650;
+  --sim-mark:  #c84030;
+  --sim-faint: rgba(200,64,48,0.08);
+  --aid-mark:  #c88030;
+  --aid-faint: rgba(200,128,48,0.08);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; transition: background-color 0.35s, border-color 0.35s, color 0.35s; }
+
+html { font-size: 13px; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+  min-height: 100vh;
+  cursor: crosshair;
+  transition: background 0.4s, color 0.4s;
+}
+
+.app {
+  position: relative; z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 40px 100px;
+}
+
+/* ══════════════════════════════
+   THEME TOGGLE
+══════════════════════════════ */
+.theme-toggle {
+  position: fixed;
+  top: 20px; right: 24px;
+  z-index: 100;
+  background: none;
+  border: 1px solid var(--rule);
+  color: var(--ink-faint);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  padding: 6px 12px;
+  cursor: crosshair;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  background: var(--paper);
+}
+.theme-toggle:hover { color: var(--ink); border-color: var(--ink-mid); }
+
+/* ══════════════════════════════
+   INFOBOX
+══════════════════════════════ */
+.infobox {
+  border: 1px solid var(--rule);
+  border-top: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background: var(--rule);
+  gap: 1px;
+  margin-bottom: 2px;
+}
+
+.info-cell {
+  background: var(--paper);
+  padding: 20px 24px;
+}
+
+.info-cell-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 10px;
+}
+
+.info-cell-body {
+  font-size: 10px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--ink-mid);
+}
+
+.info-cell-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.info-cell-body .sim-word {
+  color: var(--sim-mark);
+  font-weight: 600;
+}
+
+/* ══════════════════════════════
+   HEADER
+══════════════════════════════ */
+header {
+  padding: 64px 0 0;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 20px;
+  margin-bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.brand {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 48px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.brand em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink-mid);
+}
+
+.header-meta {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  margin-top: 8px;
+  font-weight: 300;
+}
+
+.header-right {
+  text-align: right;
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+  line-height: 1.8;
+  font-weight: 300;
+}
+
+/* ══════════════════════════════
+   DATA STRIP — audiogram
+══════════════════════════════ */
+.data-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 48px;
+}
+
+.ear-block {
+  padding: 20px 24px 16px;
+  position: relative;
+}
+
+.ear-block + .ear-block {
+  border-left: 1px solid var(--rule);
+}
+
+.ear-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.ear-tag.l { color: var(--left-col); }
+.ear-tag.r { color: var(--right-col); }
+
+.threshold-row {
+  display: flex;
+  gap: 0;
+  align-items: flex-end;
+  height: 52px;
+  margin-bottom: 8px;
+}
+
+.t-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+
+.t-bar-outer {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.t-bar {
+  width: 100%;
+  background: var(--ink);
+  opacity: 0.12;
+  transition: opacity 0.2s;
+}
+
+.ear-block.l .t-bar { background: var(--left-col); opacity: 0.18; }
+.ear-block.r .t-bar { background: var(--right-col); opacity: 0.28; }
+
+.t-hz {
+  font-size: 7.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.02em;
+}
+
+.ear-pta {
+  font-size: 9px;
+  color: var(--ink-mid);
+  letter-spacing: 0.08em;
+  font-weight: 300;
+}
+
+.ear-pta strong { font-weight: 600; color: var(--ink); }
+
+/* ══════════════════════════════
+   EAR SELECTOR
+══════════════════════════════ */
+.selector-row {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 32px;
+}
+
+.sel-btn {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--rule);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 10px 0;
+  cursor: crosshair;
+  transition: all 0.15s;
+}
+
+.sel-btn:hover { color: var(--ink); border-color: var(--ink-mid); }
+
+.sel-btn.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+/* ══════════════════════════════
+   DROP ZONE
+══════════════════════════════ */
+.drop-wrap {
+  margin-bottom: 2px;
+}
+
+.drop-zone {
+  border: 1px dashed var(--ink-faint);
+  padding: 52px 40px;
+  text-align: center;
+  cursor: crosshair;
+  position: relative;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--paper);
+}
+
+.drop-zone:hover,
+.drop-zone.over {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+
+/* strange glitch element */
+.drop-zone::before {
+  content: '[ ]';
+  position: absolute;
+  top: 18px; right: 20px;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  font-weight: 300;
+  transition: content 0.3s;
+}
+
+.drop-zone:hover::before { content: '[+]'; color: var(--ink); }
+
+.drop-glyph {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: var(--ink-faint);
+  margin-bottom: 14px;
+  font-weight: 300;
+}
+
+.drop-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.drop-formats {
+  font-size: 9px;
+  color: var(--ink-faint);
+  letter-spacing: 0.15em;
+  font-weight: 300;
+}
+
+input[type=file] { display: none; }
+
+/* ══════════════════════════════
+   PLAYER
+══════════════════════════════ */
+#player {
+  display: none;
+}
+#player.on { display: block; }
+
+.file-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.file-id {
+  font-size: 10px;
+  font-weight: 300;
+  color: var(--ink-mid);
+  letter-spacing: 0.05em;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reset-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  background: none;
+  border: none;
+  cursor: crosshair;
+  text-transform: uppercase;
+  transition: color 0.15s;
+}
+
+.reset-btn:hover { color: var(--ink); }
+
+/* WAVEFORM */
+.wave-outer {
+  position: relative;
+  height: 72px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-bottom: none;
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+#wave-canvas { width: 100%; height: 100%; display: block; }
+
+.wave-prog-fill {
+  position: absolute; top: 0; left: 0; bottom: 0;
+  width: 0;
+  background: var(--sim-faint);
+  pointer-events: none;
+}
+
+.wave-prog-line {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: 1px;
+  background: var(--sim-mark);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* ══════════════════════════════
+   PLAYER BLOCK — 3-ZONE LAYOUT
+   Top: waveform (full width)
+   Bottom: load audio | spectrum
+══════════════════════════════ */
+.player-block {
+  border: 1px solid var(--rule);
+  background: var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: 2px;
+}
+
+/* ── top row: waveform full width ── */
+.wave-row {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.wave-outer {
+  position: relative;
+  height: 80px;
+  background: var(--paper);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+#wave-canvas { width: 100%; height: 100%; display: block; }
+
+.wave-prog-fill {
+  position: absolute; top: 0; left: 0; bottom: 0;
+  width: 0;
+  background: var(--sim-faint);
+  pointer-events: none;
+}
+
+.wave-prog-line {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: 1px;
+  background: var(--sim-mark);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* ── bottom row: load audio + spectrum side by side ── */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--rule);
+}
+
+/* load audio cell */
+.col-drop {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  cursor: crosshair;
+  position: relative;
+  min-height: 120px;
+  transition: background 0.2s;
+}
+
+.col-drop:hover, .col-drop.over { background: var(--paper); }
+
+.col-drop::before {
+  content: '[ ]';
+  position: absolute; top: 10px; right: 12px;
+  font-size: 9px; letter-spacing: 0.2em;
+  color: var(--ink-faint); font-weight: 300;
+}
+.col-drop:hover::before { content: '[+]'; color: var(--ink); }
+
+/* spectrum cell */
+.col-spectrum {
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+}
+
+#wave-canvas { width: 100%; height: 100%; display: block; }
+
+.wave-prog-fill {
+  position: absolute; top: 0; left: 0; bottom: 0;
+  width: 0;
+  background: var(--sim-faint);
+  pointer-events: none;
+}
+
+.wave-prog-line {
+  position: absolute; top: 0; bottom: 0; left: 0;
+  width: 1px;
+  background: var(--sim-mark);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* TRANSPORT BAR */
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-top: none;
+  flex-shrink: 0;
+}
+
+.play-btn {
+  width: 40px; height: 40px;
+  background: var(--ink);
+  border: none;
+  color: var(--bg);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  cursor: crosshair;
+  flex-shrink: 0;
+  transition: background 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.play-btn:hover { background: var(--sim-mark); }
+
+.vol-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+}
+
+.vol-lbl {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  flex-shrink: 0;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  flex: 1; height: 1px;
+  background: var(--rule);
+  outline: none;
+  cursor: crosshair;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px; height: 10px;
+  background: var(--ink);
+  cursor: crosshair;
+  border-radius: 0;
+}
+
+.vol-val {
+  font-size: 10px;
+  color: var(--ink-mid);
+  min-width: 32px;
+  text-align: right;
+}
+
+.time-box {
+  padding: 0 10px;
+  font-size: 9px;
+  color: var(--ink-mid);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  font-weight: 300;
+  flex-shrink: 0;
+}
+
+/* file name row inside col-player */
+.file-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+}
+
+/* ══════════════════════════════
+   COMBINED MODE + EAR STRIP
+══════════════════════════════ */
+.control-strip {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1fr 1fr 1fr;
+  border: 1px solid var(--rule);
+  border-top: none;
+  margin-bottom: 32px;
+  background: var(--rule);
+  gap: 1px;
+}
+
+.strip-label {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: var(--paper);
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+
+.live-dot.on {
+  background: var(--sim-mark);
+  box-shadow: 0 0 0 3px rgba(192,57,43,0.15);
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* shared style for all 5 strip buttons */
+.strip-btn {
+  background: var(--paper);
+  border: none;
+  padding: 13px 8px;
+  cursor: crosshair;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  text-align: center;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.strip-btn:hover { color: var(--ink); background: var(--paper); }
+
+/* mode active states */
+.strip-btn.sel-orig {
+  color: var(--ink);
+  background: var(--paper);
+}
+.strip-btn.sel-orig::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: var(--ink);
+}
+
+/* SIMULATION always red — dim when inactive, vivid when selected */
+#btn-sim {
+  color: var(--sim-mark);
+  opacity: 0.45;
+}
+#btn-sim:hover { opacity: 0.75; }
+
+.strip-btn.sel-sim {
+  color: var(--sim-mark);
+  background: var(--sim-faint);
+  opacity: 1;
+}
+.strip-btn.sel-sim::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: var(--sim-mark);
+}
+
+/* WITH AID always amber — dim when inactive */
+#btn-aid {
+  color: var(--aid-mark);
+  opacity: 0.45;
+}
+#btn-aid:hover { opacity: 0.75; }
+
+.strip-btn.sel-aid {
+  color: var(--aid-mark);
+  background: var(--aid-faint);
+  opacity: 1;
+}
+.strip-btn.sel-aid::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: var(--aid-mark);
+}
+
+/* ear active state */
+.strip-btn.sel-ear {
+  color: var(--ink);
+  background: var(--paper);
+}
+.strip-btn.sel-ear::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: var(--ink);
+}
+
+/* divider inside strip */
+.strip-div {
+  width: 1px;
+  background: var(--rule);
+  display: none; /* gap handles spacing */
+}
+
+/* ══════════════════════════════
+   SPECTRUM METER
+══════════════════════════════ */
+.meter-section { margin-bottom: 32px; }
+
+.section-head {
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.meter-wrap {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px 14px 0;
+  gap: 4px;
+}
+
+.m-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  height: 100%;
+  padding-bottom: 0;
+}
+
+.m-bar {
+  width: 100%;
+  background: var(--ink);
+  opacity: 0.15;
+  height: 2px;
+  flex-shrink: 0;
+  transition: height 0.07s ease-out, opacity 0.07s;
+}
+
+.m-bar.active { opacity: 0.75; }
+
+.m-hz {
+  font-size: 7px;
+  color: var(--ink-faint);
+  margin-top: auto;
+  padding-top: 6px;
+  letter-spacing: 0;
+}
+
+/* ══════════════════════════════
+   FILTER MATRIX TABLE
+══════════════════════════════ */
+.matrix-section { margin-bottom: 48px; }
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--rule);
+}
+
+.matrix-table th,
+.matrix-table td {
+  border: 1px solid var(--rule);
+  padding: 10px 14px;
+  text-align: center;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.matrix-table thead th {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  background: var(--paper);
+}
+
+.matrix-table thead th:first-child { text-align: left; }
+
+.matrix-table tbody td:first-child {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--ink-mid);
+  text-align: left;
+  background: var(--paper);
+}
+
+.matrix-table tbody td {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.att-chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* heat: the worse the hearing, the more prominent */
+.heat-0  { color: var(--ink-faint); }
+.heat-1  { color: var(--ink-mid); }
+.heat-2  { color: var(--ink-mid); }
+.heat-3  { color: #555; }
+.heat-4  { color: var(--ink); }
+.heat-5  { color: var(--sim-mark); font-weight: 700; }
+
+/* dark mode hover refinements */
+body.dark .col-drop:hover,
+body.dark .col-drop.over { background: #222220; }
+
+body.dark .strip-btn:hover { background: #222220; }
+
+body.dark .ab-btn.sel-orig,
+body.dark .strip-btn.sel-orig { background: #222220; }
+
+body.dark input[type=range] { background: var(--rule); }
+body.dark input[type=range]::-webkit-slider-thumb { background: var(--ink); }
+
+/* ══════════════════════════════
+   PORTRAIT & ABOUT OVERLAY
+══════════════════════════════ */
+@keyframes portrait-glitch {
+  0%   { clip-path: inset(0 0 100% 0); transform: translate(0,0); }
+  2%   { clip-path: inset(30% 0 50% 0); transform: translate(-4px, 0); filter: grayscale(100%) contrast(1.4) brightness(1.3); }
+  4%   { clip-path: inset(55% 0 20% 0); transform: translate(3px, 0); }
+  6%   { clip-path: inset(10% 0 75% 0); transform: translate(-2px, 1px); }
+  8%   { clip-path: inset(0 0 100% 0); transform: translate(0,0); filter: grayscale(100%) contrast(1.1); }
+  100% { clip-path: inset(0 0 100% 0); transform: translate(0,0); }
+}
+
+.portrait-anchor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.portrait-wrap {
+  position: relative;
+  display: inline-block;
+  cursor: crosshair;
+}
+
+.portrait-img {
+  width: 64px;
+  display: block;
+  opacity: 0.65;
+  filter: grayscale(100%) contrast(1.1);
+  border: 1px solid var(--rule);
+  transition: opacity 0.2s, border-color 0.2s;
+}
+.portrait-img:hover { opacity: 0.9; border-color: var(--ink-mid); }
+
+.portrait-glitch-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  pointer-events: none;
+  filter: grayscale(100%) contrast(1.4) brightness(1.3);
+  opacity: 0;
+}
+.portrait-glitch-layer.active {
+  opacity: 0.9;
+  animation: portrait-glitch 0.18s steps(1) forwards;
+}
+
+.portrait-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  text-align: center;
+  cursor: crosshair;
+  transition: color 0.2s;
+}
+.portrait-label:hover { color: var(--ink-mid); }
+
+/* About overlay */
+.about-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 10000;
+  justify-content: center;
+  align-items: center;
+}
+body.dark .about-overlay { background: rgba(0,0,0,0.75); }
+.about-overlay.open { display: flex; }
+
+.about-panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  width: 580px;
+  max-height: 80vh;
+  overflow-y: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.about-titlebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+}
+
+.about-close {
+  background: none; border: none;
+  color: var(--ink-faint);
+  font-size: 18px; cursor: crosshair;
+  font-family: inherit; line-height: 1;
+  transition: color 0.15s;
+}
+.about-close:hover { color: var(--ink); }
+
+.about-body {
+  padding: 24px 26px 30px;
+  display: flex;
+  gap: 24px;
+}
+
+.about-portrait {
+  width: 88px;
+  flex-shrink: 0;
+  filter: grayscale(100%) contrast(1.1);
+  opacity: 0.82;
+  border: 1px solid var(--rule);
+  align-self: flex-start;
+}
+
+.about-text { flex: 1; }
+
+.about-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.about-role {
+  font-size: 9px;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  color: var(--ink-mid);
+  margin-bottom: 20px;
+}
+
+.about-section { margin-bottom: 18px; }
+
+.about-section-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 5px;
+  margin-bottom: 9px;
+}
+.about-section-title::before { content: '// '; }
+
+/* ══════════════════════════════
+   FOOTER
+══════════════════════════════ */
+footer {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--ink-faint);
+  letter-spacing: 0.12em;
+  font-weight: 300;
+}
+
+/* ══════════════════════════════
+   ANIMATIONS
+══════════════════════════════ */
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.r { animation: reveal 0.5s ease both; }
+.r1 { animation-delay: 0.05s; }
+.r2 { animation-delay: 0.12s; }
+.r3 { animation-delay: 0.20s; }
+.r4 { animation-delay: 0.28s; }
+.r5 { animation-delay: 0.36s; }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">◑ INVERT</button>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="r">
+    <div class="header-left">
+      <div class="portrait-anchor">
+        <div class="portrait-wrap" onclick="triggerGlitch(); toggleAbout();">
+          <img class="portrait-img" id="portraitMain" src="data:image/jpeg;base64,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" alt="DEAF_ANTHROPOLOGIST">
+          <img class="portrait-glitch-layer" id="portraitGlitch" src="data:image/jpeg;base64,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" alt="">
+        </div>
+        <div class="portrait-label" onclick="triggerGlitch(); toggleAbout();">// ABOUT</div>
+      </div>
+      <div>
+        <div class="brand">DEAF<em>mirror</em></div>
+        <div class="header-meta">AUDITORY SIMULATION // SENSORINEURAL // 30.01.2025</div>
+      </div>
+    </div>
+    <div class="header-right">
+      Air Conduction<br>
+      Binaural Filter Matrix<br>
+      Web Audio API
+    </div>
+  </header>
+
+  <!-- INFOBOX -->
+  <div class="infobox r r1">
+    <div class="info-cell">
+      <div class="info-cell-label">About</div>
+      <div class="info-cell-body">
+        I am a <strong>sensorineurally hard of hearing</strong> musician and artist. This tool lets you experience sound the way I do — filtered through my actual audiogram from January 2025.
+      </div>
+    </div>
+    <div class="info-cell">
+      <div class="info-cell-label">How it works</div>
+      <div class="info-cell-body">
+        Upload any audio file. Switch between <strong>Original</strong>, <span class="sim-word">Without Aid</span>, and <span style="color:var(--aid-mark);font-weight:600;">With Aid</span> while it plays. Each mode applies a different filter profile derived from my audiogram and hearing aid approximation.
+      </div>
+    </div>
+    <div class="info-cell">
+      <div class="info-cell-label">Reading the data</div>
+      <div class="info-cell-body">
+        The <strong>Filter Matrix</strong> shows attenuation in dB per frequency band. <span class="sim-word">Red values</span> indicate severe loss (&gt;60 dB). The <strong>Live Spectrum</strong> reflects real-time energy after filtering.
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIOGRAM DATA STRIP -->
+  <div class="data-strip r r1">
+    <div class="ear-block l">
+      <div class="ear-tag l">LEFT — ×</div>
+      <div class="threshold-row" id="bars-l"></div>
+      <div class="ear-pta">PTA LL <strong>60 dB HL</strong></div>
+    </div>
+    <div class="ear-block r">
+      <div class="ear-tag r">RIGHT — ○</div>
+      <div class="threshold-row" id="bars-r"></div>
+      <div class="ear-pta">PTA LL <strong>72 dB HL</strong></div>
+    </div>
+  </div>
+
+  <!-- PLAYER BLOCK: waveform top, load audio + spectrum bottom -->
+  <div class="player-block r r2">
+
+    <!-- TOP: waveform full width + file row + transport -->
+    <div class="wave-row">
+
+      <!-- file name row, hidden until loaded -->
+      <div class="file-row" id="file-row" style="display:none">
+        <div class="file-id" id="fname">—</div>
+        <button class="reset-btn" onclick="doReset()">× REMOVE</button>
+      </div>
+
+      <!-- waveform -->
+      <div class="wave-outer" id="wave-outer">
+        <canvas id="wave-canvas"></canvas>
+        <div class="wave-prog-fill" id="wpf"></div>
+        <div class="wave-prog-line" id="wpl"></div>
+        <div id="wave-idle" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;letter-spacing:0.25em;color:var(--ink-faint);">— — WAVEFORM — —</div>
+      </div>
+
+      <!-- transport, hidden until loaded -->
+      <div class="transport" id="transport" style="display:none; border-top:1px solid var(--rule);">
+        <button class="play-btn" id="pbtn" onclick="togglePlay()">▶</button>
+        <div class="vol-wrap">
+          <span class="vol-lbl">VOL</span>
+          <input type="range" id="vslider" min="0" max="1.5" step="0.01" value="1" oninput="setVol(this.value)">
+          <span class="vol-val" id="vval">100%</span>
+        </div>
+        <div class="time-box" id="tbox">0:00 / 0:00</div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM: load audio (left) + spectrum (right) -->
+    <div class="bottom-row">
+
+      <!-- load audio -->
+      <div class="col-drop" id="dz" onclick="document.getElementById('fi').click()">
+        <div class="drop-glyph">— — — — — — —</div>
+        <div class="drop-title">LOAD AUDIO</div>
+        <div class="drop-formats">WAV · MP3 · OGG · FLAC · M4A</div>
+        <input type="file" id="fi" accept="audio/*">
+      </div>
+
+      <!-- spectrum -->
+      <div class="col-spectrum">
+        <div style="flex:1; position:relative; overflow:hidden;">
+          <div id="meter-wrap" style="position:absolute; inset:0; display:flex; align-items:flex-end; padding:0 14px 0; gap:4px;"></div>
+        </div>
+        <div style="padding:8px 14px; border-top:1px solid var(--rule); font-size:8px; letter-spacing:0.25em; color:var(--ink-faint);">LIVE SPECTRUM</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- CONTROL STRIP: two rows — mode top, ear bottom -->
+  <div class="r r3" style="border:1px solid var(--rule); border-top:none; margin-bottom:32px; background:var(--rule); display:flex; flex-direction:column; gap:1px;">
+
+    <!-- ROW 1: mode -->
+    <div style="display:grid; grid-template-columns:120px 1fr 1fr 1fr; gap:1px; background:var(--rule);">
+      <div class="strip-label">
+        <span class="live-dot" id="ldot"></span>
+        MODE
+      </div>
+      <button class="strip-btn sel-orig" id="btn-orig" onclick="setMode('orig')">ORIGINAL</button>
+      <button class="strip-btn" id="btn-sim" onclick="setMode('sim')">WITHOUT AID</button>
+      <button class="strip-btn" id="btn-aid" onclick="setMode('aid')">WITH AID</button>
+    </div>
+
+    <!-- ROW 2: ear -->
+    <div style="display:grid; grid-template-columns:120px 1fr 1fr 1fr; gap:1px; background:var(--rule);">
+      <div class="strip-label">
+        EAR
+      </div>
+      <button class="strip-btn" id="sb-l" onclick="setEar('left')">L</button>
+      <button class="strip-btn sel-ear" id="sb-b" onclick="setEar('both')">L+R</button>
+      <button class="strip-btn" id="sb-r" onclick="setEar('right')">R</button>
+    </div>
+
+  </div>
+
+  <!-- FILTER MATRIX -->
+  <div class="matrix-section r r4">
+    <div class="section-head">FILTER MATRIX — RESIDUAL ATTENUATION IN dB (WITH AID = approx.)</div>
+    <table class="matrix-table" id="matrix-tbl"></table>
+  </div>
+
+  <footer>
+    <span>DEAFMIRROR</span>
+    <span>Simulation based on audiogram 30.01.2025</span>
+  </footer>
+
+</div>
+
+<script>
+// ═══════════════════════════
+// AUDIOGRAM
+// ═══════════════════════════
+const AG = {
+  left:  { 125:40, 250:40, 500:45, 1000:50, 2000:60, 4000:75, 8000:85 },
+  right: { 125:60, 250:60, 500:60, 1000:60, 2000:65, 4000:75, 8000:85 }
+};
+const FREQS  = [125, 250, 500, 1000, 2000, 4000, 8000];
+const FLBLS  = ['125','250','500','1k','2k','4k','8k'];
+
+function interpAG(ear, hz) {
+  const t = AG[ear];
+  const keys = Object.keys(t).map(Number).sort((a,b)=>a-b);
+  if (hz <= keys[0]) return t[keys[0]];
+  if (hz >= keys[keys.length-1]) return t[keys[keys.length-1]];
+  for (let i=0;i<keys.length-1;i++) {
+    if (hz >= keys[i] && hz <= keys[i+1]) {
+      const p = (hz-keys[i])/(keys[i+1]-keys[i]);
+      return t[keys[i]]*(1-p)+t[keys[i+1]]*p;
+    }
+  }
+  return 0;
+}
+
+function attFor(ear, hz) {
+  return Math.max(0, interpAG(ear, hz) - 20);
+}
+
+// ═══════════════════════════
+// STATE
+// ═══════════════════════════
+let ctx=null, srcNode=null, gainNode=null, analyser=null;
+let filters=[], audioBuf=null;
+let playing=false, startAt=0, pauseOff=0, rafId=null;
+let curEar='both', curMode='orig';
+let mBars=[];
+
+// ═══════════════════════════
+// BUILD STATIC UI
+// ═══════════════════════════
+function buildAGBars() {
+  ['l','r'].forEach(side => {
+    const ear = side==='l'?'left':'right';
+    const el  = document.getElementById('bars-'+side);
+    FREQS.forEach((f,i) => {
+      const loss = AG[ear][f];
+      const h    = (loss/90)*44;
+      el.innerHTML += `
+        <div class="t-col">
+          <div class="t-bar-outer">
+            <div class="t-bar" style="height:${h}px"></div>
+          </div>
+          <div class="t-hz">${FLBLS[i]}</div>
+        </div>`;
+    });
+  });
+}
+
+function buildMeter() {
+  const w = document.getElementById('meter-wrap');
+  mBars = [];
+  FREQS.forEach((f,i) => {
+    const col = document.createElement('div');
+    col.className = 'm-col';
+    const bar = document.createElement('div');
+    bar.className = 'm-bar';
+    bar.style.height = '2px';
+    const lbl = document.createElement('div');
+    lbl.className = 'm-hz';
+    lbl.textContent = FLBLS[i];
+    col.appendChild(bar);
+    col.appendChild(lbl);
+    w.appendChild(col);
+    mBars.push(bar);
+  });
+}
+
+function buildMatrix() {
+  const tbl = document.getElementById('matrix-tbl');
+  let h = '<thead><tr><th>MODE</th>';
+  FLBLS.forEach(l => h += `<th>${l} Hz</th>`);
+  h += '</tr></thead>';
+
+  let b = '<tbody>';
+
+  // WITHOUT AID rows (left + right)
+  ['left','right'].forEach(ear => {
+    b += `<tr><td style="color:var(--sim-mark)">${ear==='left'?'L':'R'} — WITHOUT AID</td>`;
+    FREQS.forEach(f => {
+      const att  = Math.round(attFor(ear,f));
+      const heat = att===0?'heat-0':att<15?'heat-1':att<30?'heat-2':att<45?'heat-3':att<60?'heat-4':'heat-5';
+      b += `<td><span class="att-chip ${heat}">−${att}</span></td>`;
+    });
+    b += '</tr>';
+  });
+
+  // WITH AID rows (left + right)
+  ['left','right'].forEach(ear => {
+    b += `<tr><td style="color:var(--aid-mark)">${ear==='left'?'L':'R'} — WITH AID</td>`;
+    FREQS.forEach(f => {
+      const att  = Math.round(nalGain(ear,f));
+      const heat = att===0?'heat-0':att<10?'heat-1':att<20?'heat-2':att<35?'heat-3':att<50?'heat-4':'heat-5';
+      b += `<td><span class="att-chip ${heat}">−${att}</span></td>`;
+    });
+    b += '</tr>';
+  });
+
+  b += '</tbody>';
+  tbl.innerHTML = h + b;
+}
+
+// ═══════════════════════════
+// NAL-NL2 APPROXIMATION (aggressive fit)
+// Closer to real-world hearing aid output for sensorineural loss
+// ═══════════════════════════
+function nalGain(ear, hz) {
+  const loss = interpAG(ear, hz);
+
+  // Base gain: ~78% of threshold (real HAs often exceed NAL-NL2 target)
+  let gain = loss * 0.78;
+
+  // High-frequency boost — HAs for sensorineural loss emphasise speech highs
+  if (hz >= 2000) gain *= 1.15;
+  if (hz >= 4000) gain *= 1.10;
+
+  // Reduce low-frequency gain (avoids muddiness, standard HA behaviour)
+  if (hz <= 250)  gain *= 0.40;
+  else if (hz <= 500) gain *= 0.65;
+
+  // Hard cap ~65 dB — high-power HA territory
+  gain = Math.min(gain, 65);
+
+  // Residual = what the hearing aid does NOT compensate
+  const residual = Math.max(0, attFor(ear, hz) - gain);
+  return residual;
+}
+
+// ═══════════════════════════
+// EAR / MODE
+// ═══════════════════════════
+function setEar(e) {
+  curEar = e;
+  ['sb-l','sb-b','sb-r'].forEach(id => {
+    document.getElementById(id).classList.remove('sel-ear');
+  });
+  const map = {left:'sb-l', both:'sb-b', right:'sb-r'};
+  document.getElementById(map[e]).classList.add('sel-ear');
+  if (ctx) rebuildFilters();
+}
+
+function setMode(m) {
+  curMode = m;
+  document.getElementById('btn-orig').className = 'strip-btn'+(m==='orig'?' sel-orig':'');
+  document.getElementById('btn-sim').className  = 'strip-btn'+(m==='sim'?' sel-sim':'');
+  document.getElementById('btn-aid').className  = 'strip-btn'+(m==='aid'?' sel-aid':'');
+  const dot = document.getElementById('ldot');
+  dot.className = 'live-dot';
+  dot.style.background = '';
+  dot.style.boxShadow  = '';
+  if (m==='sim') {
+    dot.classList.add('on');
+  } else if (m==='aid') {
+    dot.classList.add('on');
+    dot.style.background  = 'var(--aid-mark)';
+    dot.style.boxShadow   = '0 0 0 3px var(--aid-faint)';
+  }
+  if (ctx) rebuildFilters();
+}
+
+// ═══════════════════════════
+// AUDIO
+// ═══════════════════════════
+function initCtx() {
+  if (!ctx) {
+    ctx      = new (window.AudioContext||window.webkitAudioContext)();
+    gainNode = ctx.createGain();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.8;
+  }
+}
+
+function rebuildFilters() {
+  try { gainNode.disconnect(); } catch(e){}
+  filters.forEach(f=>{ try{f.disconnect();}catch(e){} });
+  filters=[];
+
+  if (curMode==='orig') {
+    analyser.smoothingTimeConstant = 0.8;
+    gainNode.connect(analyser);
+    analyser.connect(ctx.destination);
+    return;
+  }
+
+  // attFn returns how many dB to cut at this frequency for the active mode
+  const attFn = (ear, hz) => {
+    if (curMode==='sim') return attFor(ear, hz);   // full unaided loss
+    if (curMode==='aid') return nalGain(ear, hz);  // residual after aid gain
+    return 0;
+  };
+
+  filters = FREQS.map(hz => {
+    const f = ctx.createBiquadFilter();
+    f.type  = 'peaking';
+    f.frequency.value = hz;
+    // Wider Q for aid — models reduced frequency resolution
+    f.Q.value = curMode==='aid' ? 0.8 : 1.4;
+
+    let att;
+    if (curEar==='both') att = (attFn('left', hz) + attFn('right', hz)) / 2;
+    else                 att = attFn(curEar, hz);
+
+    f.gain.value = -att; // negative = cut
+    return f;
+  });
+
+  // Spectral smearing: high smoothing blurs frequency resolution over time
+  analyser.smoothingTimeConstant = curMode==='aid' ? 0.97 : 0.8;
+
+  for (let i=0; i<filters.length-1; i++) filters[i].connect(filters[i+1]);
+  gainNode.connect(filters[0]);
+  filters[filters.length-1].connect(analyser);
+  analyser.connect(ctx.destination);
+}
+
+// ═══════════════════════════
+// FILE
+// ═══════════════════════════
+function loadFile(file) {
+  if (!file||!file.type.startsWith('audio/')) return;
+  initCtx();
+  const reader = new FileReader();
+  reader.onload = ev => {
+    ctx.decodeAudioData(ev.target.result, buf => {
+      audioBuf  = buf;
+      pauseOff  = 0;
+      document.getElementById('fname').textContent = file.name;
+      document.getElementById('file-row').style.display  = 'flex';
+      document.getElementById('transport').style.display = 'flex';
+      document.getElementById('wave-idle').style.display = 'none';
+      drawWave(buf);
+      rebuildFilters();
+    });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+document.getElementById('fi').addEventListener('change', e => loadFile(e.target.files[0]));
+
+const dz = document.getElementById('dz');
+dz.addEventListener('dragover',  e=>{ e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('over'));
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.classList.remove('over');
+  loadFile(e.dataTransfer.files[0]);
+});
+
+// ═══════════════════════════
+// WAVEFORM
+// ═══════════════════════════
+function drawWave(buf) {
+  const wo  = document.getElementById('wave-outer');
+  const cvs = document.getElementById('wave-canvas');
+  const dpr = window.devicePixelRatio||1;
+  cvs.width  = wo.offsetWidth  * dpr;
+  cvs.height = wo.offsetHeight * dpr;
+  const c = cvs.getContext('2d');
+  c.scale(dpr,dpr);
+  const W=wo.offsetWidth, H=wo.offsetHeight;
+  const data = buf.getChannelData(0);
+  const step = Math.ceil(data.length/W);
+  const mid  = H/2;
+
+  c.clearRect(0,0,W,H);
+
+  // center rule
+  const isDark = document.body.classList.contains('dark');
+  c.strokeStyle = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  c.lineWidth=1;
+  c.beginPath(); c.moveTo(0,mid); c.lineTo(W,mid); c.stroke();
+
+  // waveform
+  c.strokeStyle = isDark ? 'rgba(200,200,190,0.55)' : 'rgba(14,14,14,0.35)';
+  c.lineWidth=1;
+  c.beginPath();
+  for (let i=0;i<W;i++) {
+    let mn=1,mx=-1;
+    for (let j=0;j<step;j++) {
+      const v=data[i*step+j]||0;
+      if(v<mn)mn=v; if(v>mx)mx=v;
+    }
+    c.moveTo(i, mid+mx*(mid*0.88));
+    c.lineTo(i, mid+mn*(mid*0.88));
+  }
+  c.stroke();
+}
+
+document.getElementById('wave-outer').addEventListener('click', e=>{
+  if (!audioBuf) return;
+  const r   = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX-r.left)/r.width;
+  pauseOff  = pct * audioBuf.duration;
+  if (playing) { stopSrc(); startSrc(); }
+  updProg(pct);
+});
+
+// ═══════════════════════════
+// PLAYBACK
+// ═══════════════════════════
+function startSrc() {
+  if (!ctx||!audioBuf) return;
+  if (ctx.state==='suspended') ctx.resume();
+  srcNode = ctx.createBufferSource();
+  srcNode.buffer = audioBuf;
+  srcNode.loop   = true;   // ← always loop
+  srcNode.connect(gainNode);
+  rebuildFilters();
+  srcNode.start(0, pauseOff % audioBuf.duration);
+  startAt  = ctx.currentTime - (pauseOff % audioBuf.duration);
+  playing  = true;
+  document.getElementById('pbtn').textContent = '⏸';
+  rafId = requestAnimationFrame(loop);
+}
+
+function stopSrc() {
+  if (srcNode) { try{srcNode.stop();}catch(e){} srcNode=null; }
+  cancelAnimationFrame(rafId);
+  playing=false;
+  document.getElementById('pbtn').textContent='▶';
+}
+
+function togglePlay() {
+  if (!audioBuf) return;
+  if (playing) { pauseOff=ctx.currentTime-startAt; stopSrc(); }
+  else startSrc();
+}
+
+function setVol(v) {
+  if (gainNode) gainNode.gain.value=parseFloat(v);
+  document.getElementById('vval').textContent=Math.round(v*100)+'%';
+}
+
+function doReset() {
+  stopSrc();
+  audioBuf=null; pauseOff=0;
+  document.getElementById('file-row').style.display  = 'none';
+  document.getElementById('transport').style.display = 'none';
+  document.getElementById('wave-idle').style.display = 'flex';
+  // clear waveform canvas
+  const cvs = document.getElementById('wave-canvas');
+  const c = cvs.getContext('2d');
+  c.clearRect(0,0,cvs.width,cvs.height);
+  updProg(0);
+  document.getElementById('fi').value='';
+}
+
+// ═══════════════════════════
+// LOOP
+// ═══════════════════════════
+function loop() {
+  rafId = requestAnimationFrame(loop);
+  if (!playing||!ctx) return;
+
+  const el  = ctx.currentTime - startAt;
+  const dur = audioBuf ? audioBuf.duration : 1;
+  const loopPos = el % dur;
+  const pct = loopPos / dur;
+  updProg(pct);
+
+  const m = Math.floor(loopPos/60), s=Math.floor(loopPos%60).toString().padStart(2,'0');
+  const dm=Math.floor(dur/60),  ds=Math.floor(dur%60).toString().padStart(2,'0');
+  document.getElementById('tbox').textContent=`${m}:${s} / ${dm}:${ds}`;
+
+  // meter
+  if (analyser && mBars.length) {
+    const fd  = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(fd);
+    const sr       = ctx.sampleRate;
+    const len      = analyser.frequencyBinCount;
+    const wrap     = document.getElementById('meter-wrap');
+    const maxH     = wrap.offsetHeight - 20; // subtract label space
+    FREQS.forEach((f,i)=>{
+      const bin = Math.round(f/(sr/2)*len);
+      const val = fd[Math.min(bin,len-1)];
+      const h   = (val/255) * Math.max(maxH, 40);
+      mBars[i].style.height = Math.max(1, Math.min(h, maxH))+'px';
+      mBars[i].classList.toggle('active', val > 20);
+    });
+  }
+}
+
+function updProg(p) {
+  document.getElementById('wpf').style.width = (p*100)+'%';
+  document.getElementById('wpl').style.left  = (p*100)+'%';
+}
+
+// ═══════════════════════════
+// THEME
+// ═══════════════════════════
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const btn = document.getElementById('theme-toggle');
+  btn.textContent = document.body.classList.contains('dark') ? '◑ LIGHT' : '◑ INVERT';
+  if (audioBuf) drawWave(audioBuf);
+}
+
+// ═══════════════════════════
+// ABOUT OVERLAY
+// ═══════════════════════════
+function toggleAbout() {
+  document.getElementById('aboutOverlay').classList.toggle('open');
+}
+function closeAbout(e) {
+  if (e.target === document.getElementById('aboutOverlay')) toggleAbout();
+}
+function triggerGlitch() {
+  const g = document.getElementById('portraitGlitch');
+  g.classList.remove('active');
+  void g.offsetWidth;
+  g.classList.add('active');
+  setTimeout(() => g.classList.remove('active'), 220);
+}
+
+// ═══════════════════════════
+// PORTRAIT SRC
+// ═══════════════════════════
+(function() {
+  const src = "data:image/jpeg;base64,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";
+  ['portraitMain','portraitGlitch','aboutPortrait'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.src = src;
+  });
+})();
+
+// ═══════════════════════════
+// INIT
+// ═══════════════════════════
+buildAGBars();
+buildMeter();
+buildMatrix();
+</script>
+  <div class="portrait-label" onclick="triggerGlitch(); toggleAbout();">// ABOUT</div>
+</div>
+
+<!-- ABOUT OVERLAY -->
+<div class="about-overlay" id="aboutOverlay" onclick="closeAbout(event)">
+  <div class="about-panel" id="aboutPanel">
+    <div class="about-titlebar">
+      <span>DEAF_ANTHROPOLOGIST · about</span>
+      <button class="about-close" onclick="toggleAbout()">×</button>
+    </div>
+    <div class="about-body">
+      <img class="about-portrait" id="aboutPortrait" src="data:image/jpeg;base64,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" alt="DEAF_ANTHROPOLOGIST"><div class="about-text">
+        <div class="about-name">DEAF_ANTHROPOLOGIST</div>
+        <div class="about-role">artist · sound designer · researcher</div>
+        <div class="about-section">
+          <div class="about-section-title">artist</div>
+          <div class="about-p">Deaf Anthropologist is the sound and research practice of Hamburg-based artist Gaetano Rago. He is researching how the severe sensorineural hearing loss he has lived with since early childhood shapes hearing and perception and combines ethnographic methods with experimental sound design. Working with modified tape machines, looping systems, and custom Max patches, he explores how sound transforms and distorts as it passes through machines, memory, and the brain. He works primarily with dancers and visual artists and is part of the international collective Exposure Therapy, which explores the politics and poetics of auditory experience.</div>
+        </div>
+        <div class="about-section">
+          <div class="about-section-title">about this tool</div>
+          <div class="about-p">DEAFMIRROR is a browser-based hearing simulation engine. It applies frequency-specific attenuation derived from a clinical audiogram (30.01.2025) to any uploaded audio file, allowing listeners to experience sound as filtered through sensorineural hearing loss — with and without hearing aid approximation. No installation required. Everything runs locally in your browser.</div>
+        </div>
+        <div class="about-section">
+          <div class="about-section-title">three modes</div>
+          <div class="about-p">ORIGINAL — unprocessed signal. WITHOUT AID — full unaided loss applied. WITH AID — NAL-NL2 approximation of hearing aid gain, with residual attenuation remaining. Switch between modes while audio plays to hear the difference directly.</div>
+        </div>
+        <div class="about-section">
+          <div class="about-section-title">contact</div>
+          <div class="about-p"><a href="mailto:deaf.anthro@gmail.com" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);">deaf.anthro@gmail.com</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</html>
